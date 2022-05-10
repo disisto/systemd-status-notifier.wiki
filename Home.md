@@ -67,8 +67,14 @@ Download the script to the `/bin` folder...
 cd /bin
 ```
 
+Download via `wget`...
 ```shell
 sudo wget https://raw.githubusercontent.com/disisto/systemd-status-notifier/main/systemd-status-notifier.sh
+```
+
+...or via `cURL`
+```shell
+sudo curl https://raw.githubusercontent.com/disisto/systemd-status-notifier/main/systemd-status-notifier.sh --output systemd-status-notifier.sh
 ```
 
 ### Access and ownership permissions
