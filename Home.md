@@ -33,26 +33,25 @@ This bash script allows you to be notified via Email, Mattermost, PagerDuty, Sla
 
 ## Supported services
 
-| Service | Method |
-| --- | --- |
-| Email | MTA |
-| Mattermost | API |
-| PagerDuty | API |
-| sipgate (SMS) | API |
-| Slack | API |
+| Service       | Method |
+| ------------- | ------ |
+| Email         | MTA    |
+| Mattermost    | API    |
+| PagerDuty     | API    |
+| sipgate (SMS) | API    |
+| Slack         | API    |
 
 ---
 
 ## Requirements
 
 - Linux OS with systemd
-  
+
 - For Email notifications: Mail Transfer Agent (MTA) like `postfix`
-  
+
 - For Mattermost/sipgate/Slack notifications: `cURL`
-  
+
 - For PagerDuty API v2 notifications: `pdagent`
-  
 
 ---
 
@@ -62,14 +61,14 @@ This guide is based on the setup on Debian. Depending on the Linux distribution,
 
 ### Download
 
-Download the script to the `/bin` folder...
+Download the script to the `/bin` folder... 
 
 ```shell
 cd /bin
 ```
 
 ```shell
-sudo systemd-status-notifier.sh
+sudo wget https://raw.githubusercontent.com/disisto/systemd-status-notifier/main/systemd-status-notifier.sh
 ```
 
 ### Access and ownership permissions
@@ -83,6 +82,8 @@ sudo chmod +x systemd-status-notifier.sh
 ```shell
 sudo chown root:root systemd-status-notifier.sh
 ```
+
+ 
 
 ### Create a systemd service
 
@@ -131,7 +132,7 @@ crontab -e
 */15 * * * * /bin/systemd-status-notifier.sh
 ```
 
-sudo systemctl enable systemd-status-notifier\@.service
+
 
 ---
 
@@ -161,7 +162,7 @@ Alternatively, you can select one or more services you want to be notified about
 40   SYSTEMD_SERVICES=(apache2 postfix mariadb)
 ```
 
-^^ *(**Include only** apache2 postfix mariadb)*
+ ^^ *(**Include only** apache2 postfix mariadb)*
 
 :information_source: Separate multiple entries with a space between them and without the .service extension.
 
@@ -173,7 +174,7 @@ In line 44 you can define which channel you want to be informed about in case of
 
 You can choose between `email`, `mattermost`, `paderduty`, `slack` and `sipgate` and combine them as you like.
 
-:information_source: `paderduty` is intended for communication via the PagerDuty API v2. If you prefer to trigger PagerDuty via email, omit `paderduty` from the listing.
+:information_source:  `paderduty` is intended for communication via the PagerDuty API v2. If you prefer to trigger PagerDuty via email, omit `paderduty` from the listing.
 
 ```bash
 44   MESSAGING_SERVICES=(paderduty)
@@ -248,9 +249,8 @@ PD_SERVICE_KEY=0x00x000xx00000xx000x00000xx0x00
 To receive sipgate SMS notifications, you need to set up
 
 - Personal Access Token which consits of an `token` and `tokenid`
-  
+
 - `smsId`, which is the ID to your mobile number
-  
 
 Enter the `smsId` address in line 53.
 
@@ -276,7 +276,7 @@ The script expects the variable `SIPGATE_TOKEN` followed by the Personal Access 
 SIPGATE_TOKEN=token-XXX00X:0000xx0x-xxx0-0x00-x0xx-00000x0xxx0x
 ```
 
-Logical structure: &nbsp; `token`:`tokenid` (token + colon + tokenid)
+Logical structure: &nbsp; `token`:`tokenid`  (token + colon + tokenid)
 
 :warning: During the setup phase, you can temporarily store the service key in the script itself. The corresponding entry is located starting at line 60. For productive use, you should remove the string from the script and store the token in local secret storage.
 
@@ -293,7 +293,3 @@ SLACK_WEBHOOK_URL=https://hooks.slack.com/services/X00XX0X0XXX/X00XXX00XXX/XXxxx
 ```
 
 :warning: During the setup phase, you can temporarily store the service key in the script itself. The corresponding entry is located starting at line 60. For productive use, you should remove the string from the script and store the token in local secret storage.
-
----
-
-This project is not affiliated with <a href="https://mattermost.com/">Matterhost</a>, <a href="https://www.pagerduty.com/">PagerDuty</a>, <a href="https://www.sipgate.de/">sipgate</a> and/or <a href="https://www.sipgate.de/">Slack</a><br>All mentioned trademarks are the property of their respective owners.
