@@ -67,14 +67,8 @@ Download the script to the `/bin` folder...
 cd /bin
 ```
 
-Download via `cURL`...
 ```shell
-sudo curl https://github.com/disisto/systemd-status-notifier/releases/download/v0.1/systemd-status-notifier.sh --output systemd-status-notifier.sh
-```
-
-...or via `wget`
-```shell
-sudo wget https://github.com/disisto/systemd-status-notifier/releases/download/v0.1/systemd-status-notifier.sh
+sudo wget https://raw.githubusercontent.com/disisto/systemd-status-notifier/main/systemd-status-notifier.sh
 ```
 
 ### Access and ownership permissions
@@ -137,8 +131,6 @@ crontab -e
 ```bash
 */15 * * * * /bin/systemd-status-notifier.sh
 ```
-
-
 
 ---
 
@@ -204,6 +196,8 @@ You can choose between `email`, `mattermost`, `paderduty`, `slack` and `sipgate`
 
 In order to receive Email notifications a Mail Transfer Agent (MTA) is necessary. After setup, a sender and one or more recipient addresses must be specified in the script.
 
+<br>
+
 Enter a sender address in line 47.
 
 ```bash
@@ -218,13 +212,26 @@ Enter one or more recipient addresses in line 50
 
 :information_source: Separate multiple entries with a space between them.
 
-Depending on which MTA is used, the path in **line 281** may have to be adjusted. The current script has been tested with `postfix`.
+<br>
+
+Depending on which MTA is used, the path `/usr/sbin/sendmail` in **line 362** may have to be adjusted. The current script has been tested with `postfix`.
+
+```bash
+362   ) | /usr/sbin/sendmail -t $emailRecipient
+```
+
+<br>
+Example how to "Configuring a Postfix Server to Send Email through Gmail or Google Workspace" by linode.com:
+
+<a href="https://www.linode.com/docs/guides/configure-postfix-to-send-mail-using-gmail-and-google-workspace-on-debian-or-ubuntu/)" target=”_blank”>https://www.linode.com/docs/guides/configure-postfix-to-send-mail-using-gmail-and-google-workspace-on-debian-or-ubuntu/</a>
 
 ---
 
 ### Mattermost notifications
 
-To receive Mattermost notifications, you need to set up an incoming webhook.
+To receive Mattermost notifications, you need to set up an incoming webhook in Mattermost. Installation instructions can be found at the following link: <a href="https://mattermost.com/blog/mattermost-integrations-incoming-webhooks/" target=”_blank”>https://mattermost.com/blog/mattermost-integrations-incoming-webhooks/</a>
+
+<br>
 
 The script expects the variable `MATTERMOST_WEBHOOK_URL` followed by the token in the following notation:
 
@@ -234,11 +241,29 @@ MATTERMOST_WEBHOOK_URL=https://mattermost.troubleshooting.tools/hooks/xx0xx0xxxx
 
 :warning: During the setup phase, you can temporarily store the service key in the script itself. The corresponding entry is located starting at line 60. For productive use, you should remove the string from the script and store the token in local secret storage.
 
+<br>
+
+The script uses `cURL` to send webhooks. Make sure that your system has this module installed.
+
+<br>
+
+Quick Installation Guide for Debian/Ubuntu/Raspberry Pi OS:
+
+```shell
+sudo apt update && sudo apt upgrade -y
+```
+
+```shell
+sudo apt install curl
+```
+
 ---
 
 ### PagerDuty notifications
 
 To receive PagerDuty notifications, you need to set up the 'Events API V2' integration to an existing PagerDuty service to get a service key.
+
+<br>
 
 The script expects the variable `PD_SERVICE_KEY` followed by the token in the following notation:
 
@@ -248,26 +273,105 @@ PD_SERVICE_KEY=0x00x000xx00000xx000x00000xx0x00
 
 :warning: During the setup phase, you can temporarily store the service key in the script itself. The corresponding entry is located starting at line 60. For productive use, you should remove the string from the script and store the token in local secret storage.
 
+<br>
+
+In order to use the PagerDuty Events API, the PagerDuty Agent need to be installed. Installation instructions can be found at the following link.
+<a href="https://www.pagerduty.com/docs/guides/agent-install-guide/" target=”_blank”>https://www.pagerduty.com/docs/guides/agent-install-guide/</a>
+
+<br>
+
+Quick Installation Guide for Debian/Ubuntu/Raspberry Pi OS:
+
+```shell
+sudo apt update && sudo apt upgrade -y
+```
+
+```shell
+sudo apt install apt-transport-https
+```
+
+```shell
+wget -O - https://packages.pagerduty.com/GPG-KEY-pagerduty | sudo apt-key add -
+```
+
+```shell
+sudo sh -c 'echo "deb https://packages.pagerduty.com/pdagent deb/" >/etc/apt/sources.list.d/pdagent.list'
+```
+
+```shell
+sudo apt update
+```
+
+```shell
+sudo apt install pdagent pdagent-integrations
+```
+
+```shell
+sudo service pdagent start
+```
+
 ---
 
 ### sipgate SMS notifications
 
 To receive sipgate SMS notifications, you need to set up
 
-- Personal Access Token which consits of an `token` and `tokenid`
+- Personal Access Token which consits of a `token` and `tokenid`
+
+- Required Scope: `sessions:sms:write`
 
 - `smsId`, which is the ID to your mobile number
+
+<br>
+
+How to retrieve the Personal Access Token and set the scope can be found at the following link:
+<a herf="https://developer.sipgate.io/rest-api/authentication/" target=”_blank”>https://developer.sipgate.io/rest-api/authentication/</a>
+
+<br>
+
+To get the `smsId` an intermediate step is necessary:
+1. Visit <a href="https://app.sipgate.com/personal-access-token" target=”_blank”>https://app.sipgate.com/personal-access-token</a>
+
+2. Select in the upper left corner the user from whom the SMS should be sent later (which will used as the sender phone number)
+
+3. After you select the user, the URL lists the UserID. Make a note of the number that begins with the lower case W.
+
+```shell
+https://app.sipgate.com/w999/...
+```
+
+4. Visit <a href="https://app.sipgate.com/personal-access-token" target=”_blank”>https://app.sipgate.com/personal-access-token</a> again
+
+5. Set up another token with the scope `sms:read`
+
+6. Now type the following command in your terminal and replace the placeholders `{token}`, `{tokenId}`, and `{userId}`.
+
+```shell
+curl --user {token}:{tokenId} https://api.sipgate.com/v2/{userId}/sms
+```
+
+(If cURL is not installed yet, you can find instructions for Debian/Ubuntu/Raspberry Pi OS at the end of this description.)
+
+7. Output will be like the following. Make a note of the number that begins with the lower case S.
+
+```shell
+{"items":[{"id":"s999","alias":"SMS from User X","callerId":"sipgate"}]}
+```
+
+8. Delete the temporarily created token with the scope `sms:read`.
+
+<br>
 
 Enter the `smsId` address in line 53.
 
 ```bash
-47   SIPGATE_SMSID=(s0)
+53   SIPGATE_SMSID=(s0)
 ```
 
-Enter the recipients phone number in line 56.
+Enter the recipients phone number(s) in line 56.
 
 ```bash
-47   SIPGATE_RECIPIENT=(+4900000000000)
+56   SIPGATE_RECIPIENT=(+4900000000000 +31999999999))
 ```
 
 :information_source: International writing:
@@ -275,6 +379,7 @@ Enter the recipients phone number in line 56.
 - beginning with a + sign
 - International prefix without leading zeros
 - SMS capable mobile number
+- Separate multiple entries with a space between them
 
 The script expects the variable `SIPGATE_TOKEN` followed by the Personal Access Token in the following notation:
 
@@ -286,11 +391,29 @@ Logical structure: &nbsp; `token`:`tokenid`  (token + colon + tokenid)
 
 :warning: During the setup phase, you can temporarily store the service key in the script itself. The corresponding entry is located starting at line 60. For productive use, you should remove the string from the script and store the token in local secret storage.
 
+<br>
+
+The script uses `cURL` to send webhooks. Make sure that your system has this module installed.
+
+<br>
+
+Quick Installation Guide for Debian/Ubuntu/Raspberry Pi OS:
+
+```shell
+sudo apt update && sudo apt upgrade -y
+```
+
+```shell
+sudo apt install curl
+```
+
 ---
 
 ### Slack notifications
 
-To receive Slack notifications, you need to set up an incoming webhook.
+To receive Slack notifications, you need to set up an incoming webhook in Slack. Installation instructions can be found at the following link: <a href="https://api.slack.com/messaging/webhooks" target=”_blank”>https://api.slack.com/messaging/webhooks</a>
+
+<br>
 
 The script expects the variable `SLACK_WEBHOOK_URL` followed by the token in the following notation:
 
@@ -299,3 +422,19 @@ SLACK_WEBHOOK_URL=https://hooks.slack.com/services/X00XX0X0XXX/X00XXX00XXX/XXxxx
 ```
 
 :warning: During the setup phase, you can temporarily store the service key in the script itself. The corresponding entry is located starting at line 60. For productive use, you should remove the string from the script and store the token in local secret storage.
+
+<br>
+
+The script uses `cURL` to send webhooks. Make sure that your system has this module installed.
+
+<br>
+
+Quick Installation Guide for Debian/Ubuntu/Raspberry Pi OS:
+
+```shell
+sudo apt update && sudo apt upgrade -y
+```
+
+```shell
+sudo apt install curl
+```
