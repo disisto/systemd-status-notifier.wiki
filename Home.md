@@ -291,15 +291,7 @@ sudo sh -c 'echo "deb https://packages.pagerduty.com/pdagent deb/" >/etc/apt/sou
 ```
 
 ```shell
-sudo apt update
-```
-
-```shell
-sudo apt install pdagent pdagent-integrations -y
-```
-
-```shell
-sudo service pdagent start
+sudo apt update && sudo apt install pdagent pdagent-integrations -y
 ```
 
 ---
