@@ -289,7 +289,7 @@ In order to use the PagerDuty Events API, the PagerDuty Agent need to be install
 Quick Installation Guide for Debian/Ubuntu/Raspberry Pi OS:
 
 ```shell
-sudo apt update && sudo apt upgrade -y && sudo apt install wget apt-transport-https -y 
+sudo apt update && sudo apt upgrade -y && sudo apt install wget gpg apt-transport-https -y 
 ```
 
 ```shell
