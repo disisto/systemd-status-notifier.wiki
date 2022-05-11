@@ -250,11 +250,7 @@ The script uses `cURL` to send webhooks. Make sure that your system has this mod
 Quick Installation Guide for Debian/Ubuntu/Raspberry Pi OS:
 
 ```shell
-sudo apt update && sudo apt upgrade -y
-```
-
-```shell
-sudo apt install curl
+sudo apt update && sudo apt upgrade -y && sudo apt install curl -y
 ```
 
 ---
@@ -283,11 +279,7 @@ In order to use the PagerDuty Events API, the PagerDuty Agent need to be install
 Quick Installation Guide for Debian/Ubuntu/Raspberry Pi OS:
 
 ```shell
-sudo apt update && sudo apt upgrade -y
-```
-
-```shell
-sudo apt install apt-transport-https
+sudo apt update && sudo apt upgrade -y && sudo apt install apt-transport-https -y 
 ```
 
 ```shell
@@ -303,7 +295,7 @@ sudo apt update
 ```
 
 ```shell
-sudo apt install pdagent pdagent-integrations
+sudo apt install pdagent pdagent-integrations -y
 ```
 
 ```shell
@@ -330,6 +322,7 @@ How to retrieve the Personal Access Token and set the scope can be found at the 
 <br>
 
 To get the `smsId` an intermediate step is necessary:
+
 1. Visit <a href="https://app.sipgate.com/personal-access-token" target=”_blank”>https://app.sipgate.com/personal-access-token</a>
 
 2. Select in the upper left corner the user from whom the SMS should be sent later (which will used as the sender phone number)
@@ -344,10 +337,10 @@ https://app.sipgate.com/w999/...
 
 5. Set up another token with the scope `sms:read`
 
-6. Now type the following command in your terminal and replace the placeholders `{token}`, `{tokenId}`, and `{userId}`.
+6. Now type the following command in your terminal and replace the placeholders `{token}`, `{tokenid}`, and `{userid}`.
 
 ```shell
-curl --user {token}:{tokenId} https://api.sipgate.com/v2/{userId}/sms
+curl --user {token}:{tokenid} https://api.sipgate.com/v2/{userid}/sms
 ```
 
 (If cURL is not installed yet, you can find instructions for Debian/Ubuntu/Raspberry Pi OS at the end of this description.)
@@ -400,11 +393,7 @@ The script uses `cURL` to send webhooks. Make sure that your system has this mod
 Quick Installation Guide for Debian/Ubuntu/Raspberry Pi OS:
 
 ```shell
-sudo apt update && sudo apt upgrade -y
-```
-
-```shell
-sudo apt install curl
+sudo apt update && sudo apt upgrade -y && sudo apt install curl -y
 ```
 
 ---
@@ -432,9 +421,5 @@ The script uses `cURL` to send webhooks. Make sure that your system has this mod
 Quick Installation Guide for Debian/Ubuntu/Raspberry Pi OS:
 
 ```shell
-sudo apt update && sudo apt upgrade -y
-```
-
-```shell
-sudo apt install curl
+sudo apt update && sudo apt upgrade -y && sudo apt install curl -y
 ```
