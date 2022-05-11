@@ -67,9 +67,19 @@ Download the script to the `/bin` folder...
 cd /bin
 ```
 
+Download via cURL...
+
+```shell
+sudo curl https://raw.githubusercontent.com/disisto/systemd-status-notifier/main/systemd-status-notifier.sh --output systemd-status-notifier.sh
+```
+
+...or via wget
+
 ```shell
 sudo wget https://raw.githubusercontent.com/disisto/systemd-status-notifier/main/systemd-status-notifier.sh
 ```
+
+### 
 
 ### Access and ownership permissions
 
@@ -279,7 +289,7 @@ In order to use the PagerDuty Events API, the PagerDuty Agent need to be install
 Quick Installation Guide for Debian/Ubuntu/Raspberry Pi OS:
 
 ```shell
-sudo apt update && sudo apt upgrade -y && sudo apt install apt-transport-https -y 
+sudo apt update && sudo apt upgrade -y && sudo apt install wget apt-transport-https -y 
 ```
 
 ```shell
