@@ -4,7 +4,7 @@
 
 # systemd status notifier
 
-This bash script allows you to be notified via Email, Mattermost, PagerDuty, Slack and/or SMS (sipgate) when an enabled systemd service is in a failed condition.
+This bash script allows you to be notified via Email, Mattermost, PagerDuty, Pushover, Slack and/or SMS (sipgate) when an enabled systemd service is in a failed condition.
 
 <img src="https://github.com/disisto/systemd-status-notifier/raw/main/img/0_systemd-status-monitor.gif">
 
@@ -26,6 +26,7 @@ This bash script allows you to be notified via Email, Mattermost, PagerDuty, Sla
   - [Email notifications](#email-notifications)
   - [Mattermost notifications](#mattermost-notifications)
   - [PagerDuty notifications](#pagerduty-notifications)
+  - [Pushover notifications](#pushover-notifications)
   - [sipgate SMS notifications](#sipgate-sms-notifications)
   - [Slack notifications](#slack-notifications)
 
@@ -38,6 +39,7 @@ This bash script allows you to be notified via Email, Mattermost, PagerDuty, Sla
 | Email         | MTA    |
 | Mattermost    | API    |
 | PagerDuty     | API    |
+| Pushover      | API    |
 | sipgate (SMS) | API    |
 | Slack         | API    |
 
@@ -49,9 +51,10 @@ This bash script allows you to be notified via Email, Mattermost, PagerDuty, Sla
 
 - For Email notifications: Mail Transfer Agent (MTA) like `postfix`
 
-- For Mattermost/sipgate/Slack notifications: `cURL`
-
 - For PagerDuty API v2 notifications: `pdagent`
+
+- For all other notifications: `cURL`
+
 
 ---
 
@@ -180,7 +183,7 @@ Alternatively, you can select one or more services you want to be notified about
 
 In line 44 you can define which channel you want to be informed about in case of a stopped or failed status.
 
-You can choose between `email`, `mattermost`, `paderduty`, `slack` and `sipgate` and combine them as you like.
+You can choose between `email`, `mattermost`, `paderduty`, `pushover`, `slack` and `sipgate` and combine them as you like.
 
 :information_source:  `paderduty` is intended for communication via the PagerDuty API v2. If you prefer to trigger PagerDuty via email, omit `paderduty` from the listing.
 
@@ -224,10 +227,10 @@ Enter one or more recipient addresses in line 50
 
 <br>
 
-Depending on which MTA is used, the path `/usr/sbin/sendmail` in **line 362** may have to be adjusted. The current script has been tested with `postfix`.
+Depending on which MTA is used, the path `/usr/sbin/sendmail` in <b>line 381</b> may have to be adjusted. The current script has been tested with `postfix`.
 
 ```bash
-362   ) | /usr/sbin/sendmail -t $emailRecipient
+381   ) | /usr/sbin/sendmail -t $emailRecipient
 ```
 
 <br>
@@ -302,6 +305,48 @@ sudo sh -c 'echo "deb https://packages.pagerduty.com/pdagent deb/" >/etc/apt/sou
 
 ```shell
 sudo apt update && sudo apt install pdagent pdagent-integrations -y
+```
+
+---
+
+### Pushover notifications
+
+To receive Pushover notifications, you need to set up an Application in Pushover. Installation instructions can be found at the following link: <a href="https://pushover.net/apps/build" target=”_blank”>https://pushover.net/apps/build</a>
+
+<br>
+
+The script expects the variable `PUSHOVER_TOKEN` followed by the token in the following notation:
+
+```bash
+PUSHOVER_TOKEN=xxx00xxxx0xxxxx0xxxx0xxxxxxx0x
+```
+
+and the variable `PUSHOVER_USER` followed by the token in the following notation:
+
+```bash
+PUSHOVER_USER=xxxxxxxx0xx0xxxxx0xx0xx00xx0
+```
+
+The user key is displayed in the upper right corner directly after logging in.
+
+<br>
+
+The configuration options are not exhausted and can be customized as desired. For example, in <b>line 540</b> the notification sound type `siren` has been enabled. Replace the sound with one of the other <a href="https://pushover.net/api#sounds">available sounds</a>, with an uploaded sound file of your choice, or replace it with `none` if you do not want to hear any sound.
+
+```bash
+540   --form-string "sound=siren" \
+```
+
+<br>
+
+The script uses `cURL` to send webhooks. Make sure that your system has this module installed.
+
+<br>
+
+Quick Installation Guide for Debian/Ubuntu/Raspberry Pi OS:
+
+```shell
+sudo apt update && sudo apt upgrade -y && sudo apt install curl -y
 ```
 
 ---
